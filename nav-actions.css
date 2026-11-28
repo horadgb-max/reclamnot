@@ -1,0 +1,88 @@
+.site-nav .nav-signup {
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 14px;
+  border-radius: 7px;
+  background: #6257cf;
+  color: #fff;
+  font-weight: 600;
+}
+
+.site-nav .nav-signup:hover {
+  background: #5146bc;
+  color: #fff;
+}
+
+.button-university {
+  border: 1px solid #dddaeF;
+  background: #fff;
+  color: #514d7d;
+}
+
+.button-university span {
+  color: #675bd0;
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.button-university:hover {
+  border-color: #c7c1f0;
+  background: #f6f4ff;
+}
+
+.closing-actions {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 17px;
+}
+
+.closing-actions .button {
+  margin-top: 0;
+}
+
+.database-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #888798;
+  font-size: 8px;
+  white-space: nowrap;
+}
+
+.database-status i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #d5a149;
+}
+
+.database-status[data-state="connected"] i {
+  background: #58a576;
+}
+
+.database-status[data-state="disconnected"] i {
+  background: #ce6e68;
+}
+
+@media (max-width: 680px) {
+  .site-nav .nav-signup {
+    width: max-content;
+    height: 35px;
+    margin-top: 8px;
+    padding: 0 14px;
+    border-bottom: 0;
+  }
+
+  .hero-actions {
+    flex-wrap: wrap;
+  }
+
+  .database-status {
+    grid-column: 1 / -1;
+  }
+}

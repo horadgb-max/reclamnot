@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f8f8f6" />
+    <meta name="description" content="Une plateforme simple et transparente pour déposer et suivre les réclamations de notes universitaires." />
+    <title>Reclamnot — Vos démarches universitaires, en toute clarté</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="nav-actions.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="nav-wrap">
+        <a class="brand" href="#accueil" aria-label="Reclamnot, accueil">
+          <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span>reclamnot<span class="brand-period">.</span></span>
+        </a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Ouvrir le menu"><span></span><span></span></button>
+        <nav class="site-nav" id="site-nav" aria-label="Navigation principale">
+          <a href="#fonctionnement">Comment ça marche</a>
+          <a href="#universites">Pour les universités</a>
+          <a href="#confiance">La confiance</a>
+          <a class="nav-login" href="auth.php?mode=login">Se connecter <span aria-hidden="true">↗</span></a>
+          <a class="nav-signup" href="auth.php?mode=register&amp;profile=student">S’inscrire</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero section-wrap" id="accueil">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="eyebrow-star" aria-hidden="true">✳</span> POUR LES ÉTUDIANTS ET LES UNIVERSITÉS</div>
+          <h1>Bienvenue sur<br /><span>Reclamnot</span></h1>
+          <p class="hero-lede">Étudiants, enseignants et équipes universitaires peuvent déposer, traiter et suivre les réclamations de notes dans un espace adapté à leur rôle.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="auth.php?mode=login&amp;profile=student">Espace étudiant <span aria-hidden="true">→</span></a>
+            <a class="button button-university" href="auth.php?mode=register&amp;profile=university">Créer un espace université <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="hero-note"><span class="avatar-stack" aria-hidden="true"><i>É</i><i>U</i><i>✓</i></span><span>Un espace pour chaque rôle.<br /><strong>Un suivi partagé, des accès adaptés.</strong></span></div>
+        </div>
+
+        <div class="hero-visual" aria-label="Illustration du suivi d’une réclamation">
+          <div class="visual-halo"></div>
+          <div class="floating-label label-top"><span class="label-check">✓</span><span><b>Demande envoyée</b><small>Votre dossier est bien enregistré</small></span></div>
+          <div class="mock-card">
+            <div class="mock-top"><div class="mock-brand"><span class="mock-brand-icon">r.</span><span>Portail universitaire</span></div><span class="mock-avatar">UL</span></div>
+            <div class="mock-greeting"><small>UNIVERSITÉ DU LITTORAL</small><h2>Suivi des demandes</h2><p>Étudiants et équipes suivent chaque étape.</p></div>
+            <div class="mock-stats"><div><small>À examiner</small><b>04</b></div><div><small>En traitement</small><b>08</b></div></div>
+            <div class="mock-request"><div class="request-icon">M</div><div class="request-copy"><b>Vérification de la note</b><small>Mathématiques · Licence 2</small></div><span class="request-status"><i></i> En cours</span></div>
+            <div class="mock-progress"><div class="progress-line"><span></span></div><div class="progress-labels"><span>Déposée</span><span>Examinée</span><span>Réponse</span></div></div>
+          </div>
+          <div class="floating-label label-bottom"><span class="calendar-icon">↻</span><span><b>Vous restez informé</b><small>À chaque nouvelle étape</small></span></div>
+          <div class="decor decor-one" aria-hidden="true">✳</div><div class="decor decor-two" aria-hidden="true">·</div>
+        </div>
+        <a class="scroll-cue" href="#fonctionnement"><span></span> Faites défiler</a>
+      </section>
+
+      <section class="trust-strip" id="confiance">
+        <div class="trust-inner"><span>UNE PLATEFORME PENSÉE POUR</span><div class="trust-items"><b><i class="trust-icon trust-student">◉</i> Les étudiants</b><b><i class="trust-icon trust-school">▤</i> Les universités</b><b><i class="trust-icon trust-clear">✓</i> Des démarches plus claires</b></div></div>
+      </section>
+
+      <section class="how section-wrap" id="fonctionnement">
+        <div class="section-heading"><div><div class="eyebrow"><span class="eyebrow-star" aria-hidden="true">✳</span> TROIS ÉTAPES, C’EST TOUT</div><h2>Votre démarche,<br /><span>en toute simplicité.</span></h2></div><p>Un parcours lisible, de la demande à la réponse. Vous savez où en est votre dossier et qui s’en occupe.</p></div>
+        <div class="steps-grid">
+          <article class="step-card"><div class="step-top"><span class="step-number">01</span><span class="step-symbol symbol-purple">↗</span></div><h3>Déposez votre demande</h3><p>Choisissez votre université, votre filière et la matière concernée. Expliquez ce que vous souhaitez faire vérifier.</p><div class="step-foot"><span class="mini-dot"></span> Quelques minutes suffisent</div></article>
+          <article class="step-card"><div class="step-top"><span class="step-number">02</span><span class="step-symbol symbol-yellow">◎</span></div><h3>Votre université l’examine</h3><p>La demande est orientée vers les personnes compétentes selon les règles de votre établissement.</p><div class="step-foot"><span class="mini-dot dot-yellow"></span> Un traitement par les bons interlocuteurs</div></article>
+          <article class="step-card"><div class="step-top"><span class="step-number">03</span><span class="step-symbol symbol-green">✓</span></div><h3>Suivez la réponse</h3><p>Consultez l’avancement de votre dossier et prenez connaissance de la décision lorsqu’elle est rendue.</p><div class="step-foot"><span class="mini-dot dot-green"></span> Une réponse dans votre espace</div></article>
+        </div>
+      </section>
+
+      <section class="university-section" id="universites">
+        <div class="university-inner section-wrap"><div class="university-copy"><div class="eyebrow eyebrow-light"><span class="eyebrow-star" aria-hidden="true">✳</span> CÔTÉ ÉTABLISSEMENT</div><h2>Un espace qui respecte<br />l’organisation de <span>chaque université.</span></h2><p>Chaque établissement configure ses filières, ses matières et son processus de traitement. Les dossiers restent dans l’espace de l’université concernée.</p><a class="button button-light" href="auth.php?mode=login">Accéder à l’espace université <span aria-hidden="true">→</span></a></div>
+          <div class="university-art" aria-hidden="true"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="orbit orbit-c"></div><div class="orbit-center"><span class="building-roof"></span><span class="building-columns"><i></i><i></i><i></i></span><span class="building-base"></span></div><div class="orbit-node node-a">U</div><div class="orbit-node node-b">✓</div><div class="orbit-node node-c">↗</div></div>
+        </div>
+      </section>
+
+      <section class="closing section-wrap" id="connexion"><div class="closing-card"><div class="closing-spark" aria-hidden="true">✳</div><div class="eyebrow"><span class="eyebrow-star" aria-hidden="true">✳</span> UN ESPACE POUR CHAQUE RÔLE</div><h2>Prêt à commencer ?</h2><p>Connectez-vous : votre compte déterminera l’espace auquel vous avez accès.</p><div class="closing-actions"><a class="button button-primary" href="auth.php?mode=login">Se connecter <span aria-hidden="true">→</span></a><a class="button button-university" href="auth.php?mode=register&amp;profile=student">Créer un compte <span aria-hidden="true">→</span></a></div><small>Votre université souhaite rejoindre Reclamnot ? <a href="auth.php?mode=register&amp;profile=university">Créer son espace <span aria-hidden="true">↗</span></a></small></div></section>
+    </main>
+    <footer class="site-footer"><div class="footer-inner"><a class="brand brand-footer" href="#accueil"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span>reclamnot<span class="brand-period">.</span></span></a><p>Des démarches universitaires plus claires.</p><span class="footer-copy">© 2026 Reclamnot · Un projet en construction</span><span class="database-status" id="database-status" role="status" aria-live="polite" data-state="checking"><i></i><span>Vérification de la base…</span></span></div></footer>
+  </body>
+</html>
