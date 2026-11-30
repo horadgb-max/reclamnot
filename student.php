@@ -16,7 +16,9 @@
     <link rel="stylesheet" href="student-claim-form.css" />
     <link rel="stylesheet" href="student-portal.css" />
     <link rel="stylesheet" href="student-payment.css" />
+    <link rel="stylesheet" href="voice-assistant.css" />
     <script src="student.js" defer></script>
+    <script src="voice-assistant.js?v=20261129-voice-v3" defer></script>
   </head>
   <body class="student-page">
     <div class="student-layout">
@@ -47,10 +49,10 @@
           <a href="#claims-section">Mes réclamations</a>
           <a href="#results-section">Mes notes</a>
         </nav>
-        <button id="logout-button" class="student-sidebar-logout" type="button">Déconnexion <span aria-hidden="true">↗</span></button>
+        <button id="logout-button" class="student-sidebar-logout" type="button" data-student-logout>Déconnexion <span aria-hidden="true">↗</span></button>
       </aside>
       <div class="student-workspace">
-        <header class="student-topbar"><span>Espace étudiant</span><label class="institution-picker" id="institution-picker-wrap" hidden><span>Établissement</span><select id="institution-picker" aria-label="Choisir un établissement"></select></label></header>
+        <header class="student-topbar"><span>Espace étudiant</span><div class="student-topbar-actions"><label class="institution-picker" id="institution-picker-wrap" hidden><span>Établissement</span><select id="institution-picker" aria-label="Choisir un établissement"></select></label><button class="student-top-logout" type="button" data-student-logout>Déconnexion <span aria-hidden="true">↗</span></button></div></header>
         <main class="student-main">
       <section class="student-welcome" id="student-dashboard">
         <div><div class="eyebrow"><span class="eyebrow-star" aria-hidden="true">✳</span> VOTRE DOSSIER UNIVERSITAIRE</div><h1>Bonjour, <span id="student-name">…</span></h1><p id="student-context">Chargement de votre espace étudiant…</p><p class="student-welcome-message">Consultez vos notes, déposez une réclamation et suivez chaque réponse au même endroit.</p></div>
@@ -59,7 +61,7 @@
       <div class="student-alert" id="student-alert" role="status" aria-live="polite" hidden></div>
       <section class="student-notifications" id="student-notifications" aria-label="Nouvelles de vos réclamations" hidden></section>
       <section class="student-claim-panel" id="new-claim" aria-labelledby="claim-title">
-        <div class="student-claim-heading"><span class="form-kicker">FAIRE UNE DEMANDE</span><h2 id="claim-title">Déposer une réclamation</h2><p>Choisissez une matière et le type de réclamation. Le responsable de votre filière suivra le dossier et le transmettra au professeur concerné. L’administrateur de l’université supervise le traitement.</p></div>
+        <div class="student-claim-heading"><span class="form-kicker">FAIRE UNE DEMANDE</span><h2 id="claim-title">Déposer une réclamation</h2><p>Choisissez une matière et le type de réclamation. Le secrétariat suivra le dossier et le transmettra au professeur concerné. L’administrateur de l’université supervise le traitement.</p></div>
         <form id="claim-form" class="student-claim-form">
           <label for="claim-type">Type de réclamation</label>
           <select id="claim-type" name="claim_type" required><option value="">Choisir le type</option><option value="exam">Examen</option><option value="assignment">Devoir</option><option value="bulletin">Bulletin</option></select>
@@ -85,7 +87,7 @@
         <div class="student-claims-list" id="student-claims-list" aria-live="polite"><div class="student-loading">Chargement de vos réclamations…</div></div>
       </section>
       <section class="student-section" id="results-section">
-        <div class="section-title"><div><span class="form-kicker">RÉSULTATS ET DEMANDES</span><h2>Mes notes</h2><p>Choisissez une note dans le formulaire ci-dessus ou utilisez « Choisir cette note ». La demande est envoyée au responsable de filière, qui la transmet au professeur.</p></div><span class="result-count" id="result-count">0 résultat</span></div>
+        <div class="section-title"><div><span class="form-kicker">RÉSULTATS ET DEMANDES</span><h2>Mes notes</h2><p>Choisissez une note dans le formulaire ci-dessus ou utilisez « Choisir cette note ». La demande est envoyée au secrétariat, qui la transmet au professeur.</p></div><span class="result-count" id="result-count">0 résultat</span></div>
         <div class="results-list" id="results-list" aria-live="polite"><div class="student-loading">Chargement de vos notes…</div></div>
       </section>
       <p class="student-footnote">Les notes et les demandes affichées sont celles enregistrées par votre établissement. Pour une erreur dans votre dossier, contactez le service de scolarité.</p>

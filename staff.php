@@ -11,7 +11,9 @@
     <link rel="stylesheet" href="university.css" />
     <link rel="stylesheet" href="university-claims.css" />
     <link rel="stylesheet" href="staff.css" />
+    <link rel="stylesheet" href="voice-assistant.css" />
     <script src="staff.js" defer></script>
+    <script src="voice-assistant.js?v=20261129-voice-v3" defer></script>
   </head>
   <body class="university-page">
     <div class="university-layout">

@@ -11,7 +11,9 @@
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="nav-actions.css" />
     <link rel="stylesheet" href="auth.css" />
-    <script src="auth.js" defer></script>
+    <link rel="stylesheet" href="voice-assistant.css" />
+    <script src="auth.js?v=20261129-session-space-fallback" defer></script>
+    <script src="voice-assistant.js?v=20261129-voice-v3" defer></script>
   </head>
   <body class="auth-page">
     <header class="site-header auth-header">

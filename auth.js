@@ -58,9 +58,69 @@ function setProfile(profile) {
 }
 
 async function readJsonResponse(response) {
-  const result = await response.json().catch(() => ({}));
+  const result = await response.json().catch(() => null);
+  if (!result || typeof result !== 'object') {
+    throw new Error('Le serveur a renvoyé une réponse inattendue. Actualisez la page puis réessayez.');
+  }
   if (!response.ok) throw new Error(result.message || 'La demande n’a pas abouti.');
   return result;
+}
+
+function openUserSpace(result, memberships) {
+  if (result.is_platform_admin) {
+    window.location.replace('platform-admin.php');
+    return true;
+  }
+  if (memberships.length !== 1) return false;
+  const membership = memberships[0];
+  if (membership.role === 'student') {
+    window.location.replace(`student.php?institution_id=${encodeURIComponent(membership.institution_id || '')}`);
+    return true;
+  }
+  if (membership.role === 'institution_admin') {
+    window.location.replace(`university.php?institution_id=${encodeURIComponent(membership.institution_id || '')}`);
+    return true;
+  }
+  if (['secretariat', 'teacher', 'program_manager'].includes(membership.role)) {
+    window.location.replace(`staff.php?institution_id=${encodeURIComponent(membership.institution_id || '')}`);
+    return true;
+  }
+  return false;
+}
+
+function showAvailableSpaces(result, memberships) {
+  clearMessage(loginMessage);
+  const greeting = result.user?.name ? `Bonjour ${result.user.name}. ` : '';
+  const summary = document.createElement('p');
+  summary.textContent = `${result.message || 'Connexion réussie.'} ${greeting}`;
+  loginMessage.append(summary);
+
+  const spaces = [...memberships];
+  if (result.is_platform_admin) spaces.unshift({ role: 'platform_admin', institution_name: 'Administration générale de Reclamnot' });
+  if (!spaces.length) {
+    summary.textContent = 'La connexion a réussi, mais aucun espace utilisateur n’a été renvoyé pour ce compte. Déconnectez-vous puis reconnectez-vous; si le problème persiste, demandez à l’administrateur de vérifier le rôle associé à votre compte.';
+    loginMessage.dataset.kind = 'error';
+    loginMessage.hidden = false;
+    return;
+  }
+
+  const list = document.createElement('div');
+  list.className = 'login-space-list';
+  const labels = { student: 'Espace étudiant', institution_admin: 'Administration universitaire', secretariat: 'Espace du secrétariat', program_manager: 'Espace du secrétariat', teacher: 'Espace professeur', platform_admin: 'Administration générale' };
+  for (const membership of spaces) {
+    let href = '';
+    if (membership.role === 'platform_admin') href = 'platform-admin.php';
+    else if (membership.role === 'student') href = `student.php?institution_id=${encodeURIComponent(membership.institution_id || '')}`;
+    else if (membership.role === 'institution_admin') href = `university.php?institution_id=${encodeURIComponent(membership.institution_id || '')}`;
+    else if (['secretariat', 'program_manager', 'teacher'].includes(membership.role)) href = `staff.php?institution_id=${encodeURIComponent(membership.institution_id || '')}`;
+    const link = document.createElement(href ? 'a' : 'span');
+    if (href) link.href = href;
+    link.className = href ? 'login-space-link' : 'login-space-link is-unavailable';
+    link.textContent = `${labels[membership.role] || 'Espace'}${membership.institution_name ? ` · ${membership.institution_name}` : ''}`;
+    list.append(link);
+  }
+  loginMessage.append(list);
+  loginMessage.hidden = false;
 }
 
 async function loadInstitutions() {
@@ -154,26 +214,18 @@ document.querySelector('#login-form')?.addEventListener('submit', async (event) 
       body: JSON.stringify(data),
     });
     const result = await readJsonResponse(response);
-    if (result.is_platform_admin) {
-      window.location.replace('platform-admin.php');
-      return;
+    let memberships = Array.isArray(result.memberships) ? result.memberships : [];
+    let spacesResult = result;
+    if (!result.is_platform_admin && memberships.length === 0) {
+      const spacesResponse = await fetch('./api/session-spaces.php', {
+        headers: { 'Accept': 'application/json' },
+        cache: 'no-store',
+      });
+      spacesResult = await readJsonResponse(spacesResponse);
+      memberships = Array.isArray(spacesResult.memberships) ? spacesResult.memberships : [];
     }
-    const studentSpaces = result.memberships.filter((membership) => membership.role === 'student');
-    if (!result.is_platform_admin && studentSpaces.length === 1 && result.memberships.length === 1) {
-      window.location.replace('student.php');
-      return;
-    }
-    if (!result.is_platform_admin && result.memberships.length === 1 && result.memberships[0].role === 'institution_admin') {
-      window.location.replace('university.php');
-      return;
-    }
-    if (!result.is_platform_admin && result.memberships.length === 1 && ['program_manager', 'teacher'].includes(result.memberships[0].role)) {
-      window.location.replace(`staff.php?institution_id=${encodeURIComponent(result.memberships[0].institution_id)}`);
-      return;
-    }
-    const spaces = result.memberships.map((membership) => `${membership.institution_name} (${membership.role})`);
-    if (result.is_platform_admin) spaces.unshift('Administration de Reclamnot');
-    showMessage(loginMessage, `${result.message} Bonjour ${result.user.name}. ${spaces.length ? `Vos espaces : ${spaces.join(' · ')}.` : ''}`);
+    if (openUserSpace(spacesResult, memberships)) return;
+    showAvailableSpaces(spacesResult, memberships);
   } catch (error) {
     showMessage(loginMessage, error.message, 'error');
   } finally {

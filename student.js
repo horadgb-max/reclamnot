@@ -141,14 +141,17 @@ async function loadStudentSpace() {
     document.querySelector('#profile-year').textContent = data.program.academic_year;
     document.querySelector('#profile-email').textContent = data.student.email;
     showStudentPhoto(data);
-    if (data.memberships.length > 1) {
+    const memberships = Array.isArray(data.memberships) ? data.memberships : [];
+    if (memberships.length > 1) {
       institutionPickerWrap.hidden = false;
-      institutionPicker.replaceChildren(...data.memberships.map((item) => new Option(item.institution_name, item.institution_id)));
+      institutionPicker.replaceChildren(...memberships.map((item) => new Option(item.institution_name, item.institution_id)));
       institutionPicker.value = currentInstitutionId;
     }
-    studentResults = data.results || [];
-    renderResults(studentResults, data.subjects || [], data.claims || []);
-    renderClaims(data.claims || []);
+    studentResults = Array.isArray(data.results) ? data.results : [];
+    const subjects = Array.isArray(data.subjects) ? data.subjects : [];
+    const claims = Array.isArray(data.claims) ? data.claims : [];
+    renderResults(studentResults, subjects, claims);
+    renderClaims(claims);
   } catch (error) {
     resultsList.innerHTML = '<div class="empty-results"><strong>Espace indisponible</strong>Votre dossier n’a pas pu être chargé. Réessayez dans quelques instants.</div>';
     showAlert(error.message, 'error');
@@ -270,7 +273,7 @@ claimForm.addEventListener('submit', async (event) => {
   const subjectLabel = claimSubjectSelect.selectedOptions[0]?.textContent || 'la matière choisie';
   const kindLabel = claimTypeSelect.selectedOptions[0]?.textContent || 'réclamation';
   const evaluationLabel = claimTypeSelect.value === 'bulletin' ? '' : ` · ${claimEvaluationInput.value.trim()}`;
-  document.querySelector('#payment-summary').textContent = `${kindLabel} — ${subjectLabel}${evaluationLabel}. Le responsable de votre filière recevra la demande après la simulation du paiement.`;
+  document.querySelector('#payment-summary').textContent = `${kindLabel} — ${subjectLabel}${evaluationLabel}. Le secrétariat de votre université recevra la demande après la simulation du paiement.`;
   paymentStatus.hidden = true;
   paymentDialog.showModal();
 });
@@ -318,8 +321,11 @@ institutionPicker.addEventListener('change', () => {
   loadStudentSpace();
 });
 
-document.querySelector('#logout-button').addEventListener('click', async () => {
-  try { await fetch('./api/logout.php', { method: 'POST' }); } finally { window.location.replace('index.html'); }
-});
+for (const button of document.querySelectorAll('[data-student-logout]')) {
+  button.addEventListener('click', async () => {
+    button.disabled = true;
+    try { await fetch('./api/logout.php', { method: 'POST' }); } finally { window.location.replace('index.html'); }
+  });
+}
 
 loadStudentSpace();

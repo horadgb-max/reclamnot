@@ -8,7 +8,9 @@
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="university.css" />
     <link rel="stylesheet" href="platform-admin.css" />
+    <link rel="stylesheet" href="voice-assistant.css" />
     <script src="platform-admin.js" defer></script>
+    <script src="voice-assistant.js?v=20261129-voice-v3" defer></script>
   </head>
   <body class="university-page">
     <div class="university-layout">

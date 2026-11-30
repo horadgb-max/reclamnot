@@ -1,0 +1,10 @@
+.git
+.vercel
+.env
+.env.*
+!.env.example
+livrables/
+database/
+*.log
+Dockerfile
+Caddyfile

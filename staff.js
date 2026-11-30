@@ -1,5 +1,5 @@
 const staffAlert = document.querySelector('#staff-alert');
-const roleLabels = { program_manager: 'Responsable de filière', teacher: 'Professeur' };
+const roleLabels = { secretariat: 'Secrétariat', teacher: 'Professeur' };
 const statusLabels = {
   submitted: 'Nouvelle', under_review: 'En cours d’examen', waiting_for_student: 'En attente de l’étudiant',
   waiting_for_staff: 'En attente du professeur', decided: 'Décision rendue', closed: 'Clôturée', rejected: 'Rejetée',
@@ -49,24 +49,24 @@ async function loadStaffSpace() {
     document.querySelector('#staff-institution').textContent = data.institution.name;
     document.querySelector('#staff-context').textContent = `${data.institution.name} · ${roleLabel}`;
     document.querySelector('#staff-claims-description').textContent = role === 'teacher'
-      ? 'Ouvrez chaque dossier transmis par le responsable, vérifiez l’évaluation et envoyez votre avis interne. L’étudiant ne verra pas cet avis.'
+      ? 'Ouvrez chaque dossier transmis par le secrétariat, vérifiez l’évaluation et envoyez votre avis interne. L’étudiant ne verra pas cet avis.'
       : 'Ouvrez un dossier pour le transmettre au professeur associé à la matière, puis répondre à l’étudiant après son retour.';
     document.querySelector('#staff-open-label').textContent = role === 'teacher' ? 'Avis à transmettre' : 'Réclamations à traiter';
-    renderStaffNotifications(data.notifications || []);
+    renderStaffNotifications(Array.isArray(data.notifications) ? data.notifications : []);
 
-    const assignments = data.assignments || [];
+    const assignments = Array.isArray(data.assignments) ? data.assignments : [];
     document.querySelector('#staff-assignment-count').textContent = assignments.length;
-    document.querySelector('#staff-assignment-label').textContent = role === 'teacher' ? 'Matières attribuées' : 'Filières attribuées';
-    document.querySelector('#assignments-title').textContent = role === 'teacher' ? 'Mes matières' : 'Mes filières';
+    document.querySelector('#staff-assignment-label').textContent = role === 'teacher' ? 'Matières attribuées' : 'Filières de l’université';
+    document.querySelector('#assignments-title').textContent = role === 'teacher' ? 'Mes matières' : 'Toutes les filières';
     document.querySelector('#assignments-description').textContent = role === 'teacher'
-      ? 'Les cours et niveaux associés à votre invitation.' : 'Les filières dont le suivi vous est confié.';
+      ? 'Les cours et niveaux qui vous sont attribués par l’administration.' : 'Le secrétariat suit toutes les filières de l’université.';
     document.querySelector('#staff-assignments').innerHTML = assignments.length
       ? (role === 'teacher'
         ? assignments.map((item) => `<article class="staff-assignment-card"><span class="staff-assignment-icon">▧</span><div><strong>${escapeHtml(item.subject_name)}</strong><small>${escapeHtml(item.program_name)} · ${escapeHtml(item.year_level)} · S${escapeHtml(item.semester)}</small></div><span class="staff-assignment-year">${escapeHtml(item.academic_year)}</span></article>`).join('')
         : assignments.map((item) => `<article class="staff-assignment-card"><span class="staff-assignment-icon">▤</span><div><strong>${escapeHtml(item.name)}</strong><small>Code ${escapeHtml(item.code)} · Réclamations des étudiants de cette filière</small></div></article>`).join(''))
       : `<div class="catalog-empty"><strong>Aucune attribution active</strong>${role === 'teacher' ? 'Demandez à l’administrateur de vérifier le code d’invitation et la matière associée.' : 'Demandez à l’administrateur de vérifier le code d’invitation et la filière associée.'}</div>`;
 
-    staffClaims = data.claims || [];
+    staffClaims = Array.isArray(data.claims) ? data.claims : [];
     const openCount = staffClaims.filter((claim) => ['submitted', 'under_review', 'waiting_for_student', 'waiting_for_staff'].includes(claim.status)).length;
     document.querySelector('#staff-open-count').textContent = openCount;
     document.querySelector('#staff-claim-count').textContent = openCount;
@@ -112,11 +112,11 @@ function renderStaffClaims() {
       ? `<form class="claim-update-form claim-routing-form" data-assign-teacher data-claim-id="${escapeHtml(claim.id)}"><label>Transmettre au professeur<select name="teacher_membership_id" required><option value="">Choisir le professeur</option>${availableTeachers.map((teacher) => `<option value="${escapeHtml(teacher.membership_id)}" ${teacher.membership_id === claim.assigned_to_membership_id ? 'selected' : ''}>${escapeHtml(teacher.full_name)}${teacher.membership_id === claim.assigned_to_membership_id ? ' · en charge' : ''}</option>`).join('')}</select></label><button class="button button-primary" type="submit">${claim.assigned_teacher ? 'Transmettre ou réattribuer' : 'Transmettre au professeur'} <span aria-hidden="true">→</span></button></form>`
       : '<p class="teacher-review-hint">Aucun professeur actif n’est attribué à cette matière. Demandez à l’administrateur d’inviter un professeur avant la transmission.</p>');
     const followup = staffRole === 'teacher'
-      ? `<p class="teacher-review-hint">Votre avis sera transmis au responsable de filière et ne sera pas visible par l’étudiant.</p><form class="claim-update-form teacher-review-form" data-teacher-review data-claim-id="${escapeHtml(claim.id)}"><label>Votre avis pédagogique<textarea name="note" required minlength="10" maxlength="4000" placeholder="Indiquez votre vérification de la note et les éléments utiles au responsable."></textarea></label><button class="button button-primary" type="submit">Transmettre mon avis <span aria-hidden="true">→</span></button></form>`
+      ? `<p class="teacher-review-hint">Votre avis sera transmis au secrétariat et ne sera pas visible par l’étudiant.</p><form class="claim-update-form teacher-review-form" data-teacher-review data-claim-id="${escapeHtml(claim.id)}"><label>Votre avis pédagogique<textarea name="note" required minlength="10" maxlength="4000" placeholder="Indiquez votre vérification de la note et les éléments utiles au secrétariat."></textarea></label><button class="button button-primary" type="submit">Transmettre mon avis <span aria-hidden="true">→</span></button></form>`
       : `<form class="claim-update-form" data-staff-claim-form data-claim-id="${escapeHtml(claim.id)}"><label>Mettre le dossier à jour<select name="status" required>${Object.entries(statusLabels).filter(([value]) => value !== 'submitted').map(([value, label]) => `<option value="${value}" ${value === selectedStatus ? 'selected' : ''} ${value === 'waiting_for_staff' && !claim.assigned_to_membership_id && claim.status !== value ? 'disabled' : ''} ${['decided', 'rejected'].includes(value) && !hasTeacherReply && claim.status !== value ? 'disabled' : ''}>${label}</option>`).join('')}</select></label><label>Message pour l’étudiant<textarea name="note" maxlength="4000" ${terminal ? 'required minlength="10"' : ''} placeholder="${terminal ? 'Expliquez la décision (10 caractères minimum).' : 'Précision facultative à communiquer à l’étudiant.'}">${escapeHtml(claim.decision || '')}</textarea></label><button class="button button-primary" type="submit">Enregistrer le suivi <span aria-hidden="true">→</span></button></form>`;
     const claimLabel = claim.claim_type === 'bulletin' ? `Bulletin · ${claim.subject_name}`
       : `${typeLabel} · ${claim.subject_name} · ${claim.assessment_name || claim.claim_title || ''}`;
-    const openForManager = staffRole === 'program_manager' && ['submitted', 'under_review'].includes(claim.status);
+    const openForManager = staffRole === 'secretariat' && ['submitted', 'under_review'].includes(claim.status);
     const openForTeacher = staffRole === 'teacher' && claim.status === 'waiting_for_staff';
     return `<details class="claim-card" data-claim-card="${escapeHtml(claim.id)}" ${openForManager || openForTeacher ? 'open' : ''}><summary class="claim-summary"><span class="claim-summary-main"><strong>${escapeHtml(claim.student_name)}</strong><small>${escapeHtml(claimLabel)}</small></span><span class="claim-summary-meta"><span class="claim-status status-${escapeHtml(claim.status)}">${escapeHtml(statusLabels[claim.status] || claim.status)}</span><small>${escapeHtml(claimDate(claim.submitted_at))}</small></span></summary>
       <div class="claim-body"><div class="claim-context"><span><small>Étudiant</small><strong>${escapeHtml(claim.student_number)} · ${escapeHtml(claim.program_name)} · ${escapeHtml(claim.year_level)}</strong></span><span><small>Élément concerné</small><strong>${escapeHtml(grade)}${claim.semester ? ` · S${escapeHtml(claim.semester)}` : ''} · ${escapeHtml(claim.academic_year)}</strong></span><span><small>Délai de réponse</small><strong>${escapeHtml(claim.due_at ? claimDate(claim.due_at) : 'Non défini')}</strong></span></div>

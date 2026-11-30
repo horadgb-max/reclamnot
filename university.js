@@ -115,9 +115,9 @@ async function loadPeople() {
   const response = await fetch(`./api/university-people.php?institution_id=${encodeURIComponent(selectedInstitutionId)}`, { cache: 'no-store' });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(data.message || 'Impossible de charger les utilisateurs.');
-  const students = data.students || [];
-  const staff = data.staff || [];
-  const invitations = data.invitations || [];
+  const students = Array.isArray(data.students) ? data.students : [];
+  const staff = Array.isArray(data.staff) ? data.staff : [];
+  const invitations = Array.isArray(data.invitations) ? data.invitations : [];
   const pending = students.filter((student) => student.membership_status === 'invited');
   const active = students.filter((student) => student.membership_status === 'active');
   const activeStaff = staff.filter((member) => member.membership_status === 'active');
@@ -125,16 +125,19 @@ async function loadPeople() {
   document.querySelector('#stat-students').textContent = active.length;
   document.querySelector('#stat-staff').textContent = activeStaff.length;
 
-  const programs = data.programs || [];
-  const courses = data.courses || [];
-  const programSelect = document.querySelector('#invite-program');
-  programSelect.replaceChildren(new Option(programs.length ? 'Choisir une filière' : 'Aucune filière configurée', ''));
-  for (const program of programs) programSelect.add(new Option(`${program.name} · ${program.code}`, program.id));
+  const courses = Array.isArray(data.courses) ? data.courses : [];
   const courseSelect = document.querySelector('#invite-course');
-  courseSelect.replaceChildren(new Option(courses.length ? 'Choisir une matière' : 'Aucune matière configurée', ''));
+  courseSelect.replaceChildren();
   for (const course of courses) {
     courseSelect.add(new Option(`${course.program_name} · ${course.year_level} · ${course.subject_name} · S${course.semester} · ${course.academic_year}`, course.id));
   }
+  const assignmentCourseSelect = document.querySelector('#assignment-courses');
+  assignmentCourseSelect.replaceChildren();
+  for (const course of courses) assignmentCourseSelect.add(new Option(`${course.program_name} · ${course.year_level} · ${course.subject_name} · S${course.semester} · ${course.academic_year}`, course.id));
+  const teachers = [...new Map(staff.filter((member) => member.role === 'teacher' && member.membership_status === 'active').map((member) => [member.membership_id, member])).values()];
+  const teacherSelect = document.querySelector('#assignment-teacher');
+  teacherSelect.replaceChildren(new Option(teachers.length ? 'Choisir un professeur' : 'Aucun professeur actif', ''));
+  for (const teacher of teachers) teacherSelect.add(new Option(teacher.full_name, teacher.membership_id));
   renderStudents(pending, document.querySelector('#pending-students'), true);
   renderStudents(active, document.querySelector('#active-students'), false);
   renderStaff(activeStaff);
@@ -149,19 +152,25 @@ function renderStudents(students, container, isPending) {
   container.innerHTML = students.map((student) => `<article class="person-card"><div class="person-card-heading"><div><strong>${escapeHtml(student.full_name)}</strong><span>${escapeHtml(student.email)}</span></div>${isPending ? '<span class="person-status pending">À valider</span>' : '<span class="person-status active">Actif</span>'}</div><p>${escapeHtml(student.student_number)} · ${escapeHtml(student.program_name)} · ${escapeHtml(student.year_level)}</p><small>${escapeHtml(student.academic_year)}</small>${isPending ? `<div class="person-actions"><button class="person-approve" type="button" data-student-action="activate_student" data-membership="${escapeHtml(student.membership_id)}">Activer le compte</button><button class="person-reject" type="button" data-student-action="reject_student" data-membership="${escapeHtml(student.membership_id)}">Refuser</button></div>` : ''}</article>`).join('');
 }
 
-const roleNames = { institution_admin: 'Administrateur', program_manager: 'Responsable de filière', teacher: 'Professeur' };
+const roleNames = { institution_admin: 'Administrateur', secretariat: 'Secrétariat', teacher: 'Professeur' };
 function renderStaff(staff) {
   const container = document.querySelector('#staff-members');
-  container.innerHTML = staff.length ? staff.map((member) => {
-    const scope = member.role === 'program_manager' ? member.program_name : (member.role === 'teacher' ? `${member.subject_name || 'Matière'} · ${member.year_level || ''}` : 'Accès à l’établissement');
-    return `<article class="person-card"><div class="person-card-heading"><div><strong>${escapeHtml(member.full_name)}</strong><span>${escapeHtml(member.email)}</span></div><span class="person-status active">${escapeHtml(roleNames[member.role] || member.role)}</span></div><p>${escapeHtml(scope)}</p>${member.academic_year ? `<small>${escapeHtml(member.academic_year)}</small>` : ''}</article>`;
+  const grouped = new Map();
+  for (const member of staff) {
+    if (!grouped.has(member.membership_id)) grouped.set(member.membership_id, { ...member, scopes: [] });
+    if (member.role === 'teacher' && member.program_curriculum_id) grouped.get(member.membership_id).scopes.push(`${member.program_name} · ${member.year_level} · ${member.subject_name}`);
+  }
+  container.innerHTML = grouped.size ? [...grouped.values()].map((member) => {
+    const scope = member.role === 'secretariat' ? 'Toutes les filières de l’université'
+      : (member.role === 'teacher' ? (member.scopes.join(' · ') || 'Aucune matière attribuée') : 'Accès à l’établissement');
+    return `<article class="person-card"><div class="person-card-heading"><div><strong>${escapeHtml(member.full_name)}</strong><span>${escapeHtml(member.email)}</span></div><span class="person-status active">${escapeHtml(roleNames[member.role] || member.role)}</span></div><p>${escapeHtml(scope)}</p></article>`;
   }).join('') : '<div class="catalog-empty"><strong>Aucun membre du personnel</strong>Créez une invitation pour accorder le premier accès.</div>';
 }
 
 function renderInvitations(invitations) {
   const container = document.querySelector('#staff-invitations');
   container.innerHTML = invitations.length ? invitations.map((invitation) => {
-    const scope = invitation.role === 'program_manager' ? invitation.program_name : (invitation.role === 'teacher' ? `${invitation.subject_name || 'Matière'} · ${invitation.year_level || ''}` : 'Accès à l’établissement');
+    const scope = invitation.role === 'secretariat' ? 'Toutes les filières de l’université' : (invitation.role === 'teacher' ? `${invitation.course_count} matière${Number(invitation.course_count) > 1 ? 's' : ''} attribuée${Number(invitation.course_count) > 1 ? 's' : ''}` : 'Accès à l’établissement');
     return `<article class="person-card"><div class="person-card-heading"><div><strong>${escapeHtml(invitation.invited_email)}</strong><span>${escapeHtml(roleNames[invitation.role] || invitation.role)}</span></div></div><p>${escapeHtml(scope)}</p><div class="invitation-card-footer"><small>Expire le ${escapeHtml(invitation.expires_at)}</small><button type="button" class="person-reject" data-revoke-invitation="${escapeHtml(invitation.id)}">Annuler</button></div></article>`;
   }).join('') : '<div class="catalog-empty"><strong>Aucune invitation en attente</strong>Les codes créés apparaîtront ici.</div>';
 }
@@ -201,7 +210,7 @@ async function loadClaims() {
   const response = await fetch(`./api/university-claims.php?institution_id=${encodeURIComponent(selectedInstitutionId)}`, { cache: 'no-store' });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(data.message || 'Impossible de charger les réclamations.');
-  claimsData = data.claims || [];
+  claimsData = Array.isArray(data.claims) ? data.claims : [];
   const statusFilter = document.querySelector('#claim-status-filter');
   statusFilter.replaceChildren(new Option('Tous les statuts', 'all'));
   for (const [value, label] of Object.entries(claimStatusLabels)) statusFilter.add(new Option(label, value));
@@ -337,11 +346,8 @@ document.querySelector('#claims-list').addEventListener('submit', async (event) 
 const inviteRole = document.querySelector('#invite-role');
 function updateInviteFields() {
   const role = inviteRole.value;
-  const programField = document.querySelector('#invite-program-field');
   const courseField = document.querySelector('#invite-course-field');
-  programField.hidden = role !== 'program_manager';
   courseField.hidden = role !== 'teacher';
-  document.querySelector('#invite-program').required = role === 'program_manager';
   document.querySelector('#invite-course').required = role === 'teacher';
 }
 inviteRole.addEventListener('change', updateInviteFields);
@@ -354,8 +360,9 @@ document.querySelector('#staff-invite-form').addEventListener('submit', async (e
   payload.action = 'create_invitation';
   payload.institution_id = selectedInstitutionId;
   const selectedRole = inviteRole.value;
-  const selectedProgramId = document.querySelector('#invite-program').value;
-  const selectedCourseId = document.querySelector('#invite-course').value;
+  const courseSelect = document.querySelector('#invite-course');
+  const selectedCourseIds = Array.from(courseSelect.selectedOptions, (option) => option.value).filter(Boolean);
+  payload.program_curriculum_ids = selectedCourseIds;
   const button = form.querySelector('[type="submit"]');
   button.disabled = true;
   button.textContent = 'Création…';
@@ -380,13 +387,38 @@ document.querySelector('#staff-invite-form').addEventListener('submit', async (e
     }
     inviteRole.value = selectedRole;
     updateInviteFields();
-    document.querySelector('#invite-program').value = selectedProgramId;
-    document.querySelector('#invite-course').value = selectedCourseId;
+    selectedCourseIds.forEach((courseId) => { const option = Array.from(courseSelect.options).find((item) => item.value === courseId); if (option) option.selected = true; });
   } catch (error) {
     notify(error.message, 'error');
   } finally {
     button.disabled = false;
     button.innerHTML = 'Créer l’invitation <span aria-hidden="true">→</span>';
+  }
+});
+
+document.querySelector('#teacher-assignment-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  if (!form.reportValidity()) return;
+  const selectedCourses = Array.from(document.querySelector('#assignment-courses').selectedOptions, (option) => option.value).filter(Boolean);
+  const button = form.querySelector('[type="submit"]');
+  button.disabled = true;
+  button.textContent = 'Enregistrement…';
+  try {
+    const response = await fetch('./api/university-people-action.php', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({ action: 'assign_teacher_courses', institution_id: selectedInstitutionId, membership_id: document.querySelector('#assignment-teacher').value, program_curriculum_ids: selectedCourses }),
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.message || 'Les attributions n’ont pas pu être enregistrées.');
+    await loadPeople();
+    form.reset();
+    notify(result.message);
+  } catch (error) {
+    notify(error.message, 'error');
+  } finally {
+    button.disabled = false;
+    button.innerHTML = 'Enregistrer les attributions <span aria-hidden="true">→</span>';
   }
 });
 

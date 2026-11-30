@@ -13,7 +13,9 @@
     <link rel="stylesheet" href="university.css" />
     <link rel="stylesheet" href="university-people.css" />
     <link rel="stylesheet" href="university-claims.css" />
+    <link rel="stylesheet" href="voice-assistant.css" />
     <script src="university.js" defer></script>
+    <script src="voice-assistant.js?v=20261129-voice-v3" defer></script>
   </head>
   <body class="university-page">
     <div class="university-layout">
@@ -127,20 +129,20 @@
           </section>
 
           <section class="university-view" data-view-panel="staff" hidden>
-            <div class="page-heading"><div><div class="eyebrow">ACCÈS DU PERSONNEL</div><h1>Gérer le <span>personnel</span></h1><p>Invitez les personnes de confiance et limitez leur accès à leur rôle et à leur périmètre.</p></div></div>
+            <div class="page-heading"><div><div class="eyebrow">ACCÈS DU PERSONNEL</div><h1>Gérer le <span>personnel</span></h1><p>Le secrétariat suit toutes les filières. Les professeurs accèdent aux matières qui leur sont attribuées.</p></div></div>
             <div class="management-grid staff-grid">
               <section class="management-card"><div class="university-section-heading"><span class="form-kicker">NOUVELLE INVITATION</span><h2>Inviter un membre</h2><p>Le code d’invitation est lié à l’adresse saisie et expire après 7 jours.</p></div>
                 <form class="university-form" id="staff-invite-form">
                   <label for="invite-email">Adresse e-mail</label><input id="invite-email" name="email" type="email" required maxlength="254" placeholder="nom@universite.edu" />
-                  <label for="invite-role">Rôle dans l’université</label><select id="invite-role" name="role" required><option value="">Choisir un rôle</option><option value="institution_admin">Administrateur</option><option value="program_manager">Responsable de filière</option><option value="teacher">Professeur</option></select>
-                  <div id="invite-program-field" hidden><label for="invite-program">Filière à gérer</label><select id="invite-program" name="program_id"><option value="">Choisir une filière</option></select></div>
-                  <div id="invite-course-field" hidden><label for="invite-course">Matière à enseigner</label><select id="invite-course" name="program_curriculum_id"><option value="">Choisir une matière</option></select></div>
+                  <label for="invite-role">Rôle dans l’université</label><select id="invite-role" name="role" required><option value="">Choisir un rôle</option><option value="institution_admin">Administrateur</option><option value="secretariat">Secrétariat</option><option value="teacher">Professeur</option></select>
+                  <div id="invite-course-field" hidden><label for="invite-course">Matières attribuées</label><select id="invite-course" name="program_curriculum_ids" multiple size="7"><option value="">Choisir une ou plusieurs matières</option></select><small>Maintenez Ctrl (Windows) ou ⌘ (Mac) pour sélectionner plusieurs matières.</small></div>
                   <button class="button button-primary" type="submit">Créer l’invitation <span aria-hidden="true">→</span></button>
                 </form>
                 <p class="form-note">Après chaque code, vous pouvez saisir une autre adresse et continuer sans recharger la page.</p>
                 <div class="invitation-result" id="invitation-result" hidden><strong>Code à transmettre</strong><p id="invitation-message"></p><div class="invitation-code-row"><code id="invitation-code"></code><button type="button" id="copy-invitation-code">Copier</button></div><small>Ce code ne sera plus affiché après avoir quitté cette page.</small></div>
               </section>
               <div class="staff-lists">
+                <section class="management-card"><div class="university-section-heading"><span class="form-kicker">PÉRIMÈTRE PROFESSORAL</span><h2>Attribuer des matières</h2><p>Ajoutez une ou plusieurs filières et matières à un professeur déjà inscrit.</p></div><form class="university-form" id="teacher-assignment-form"><label for="assignment-teacher">Professeur</label><select id="assignment-teacher" required><option value="">Chargement…</option></select><label for="assignment-courses">Filières et matières</label><select id="assignment-courses" multiple size="7" required></select><small>Maintenez Ctrl (Windows) ou ⌘ (Mac) pour sélectionner plusieurs matières.</small><button class="button button-primary" type="submit">Enregistrer les attributions <span aria-hidden="true">→</span></button></form></section>
                 <section class="management-card"><div class="university-section-heading"><span class="form-kicker">ACCÈS ACTIFS</span><h2>Personnel enregistré</h2><p>Rôles et périmètres attribués à chaque personne.</p></div><div class="people-list" id="staff-members"><div class="catalog-empty">Chargement…</div></div></section>
                 <section class="management-card"><div class="university-section-heading"><span class="form-kicker">EN ATTENTE</span><h2>Invitations à accepter</h2><p>Annulez un code si vous ne souhaitez plus qu’il soit utilisé.</p></div><div class="people-list" id="staff-invitations"><div class="catalog-empty">Chargement…</div></div></section>
               </div>

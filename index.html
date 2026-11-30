@@ -11,7 +11,9 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="nav-actions.css" />
+    <link rel="stylesheet" href="voice-assistant.css" />
     <script src="app.js" defer></script>
+    <script src="voice-assistant.js?v=20261129-voice-v3" defer></script>
   </head>
   <body>
     <header class="site-header">
@@ -25,6 +27,7 @@
           <a href="#fonctionnement">Comment ça marche</a>
           <a href="#universites">Pour les universités</a>
           <a href="#confiance">La confiance</a>
+          <a href="#faq">FAQ</a>
           <a class="nav-login" href="auth.php?mode=login">Se connecter <span aria-hidden="true">↗</span></a>
           <a class="nav-signup" href="auth.php?mode=register&amp;profile=student">S’inscrire</a>
         </nav>
@@ -76,6 +79,19 @@
       <section class="university-section" id="universites">
         <div class="university-inner section-wrap"><div class="university-copy"><div class="eyebrow eyebrow-light"><span class="eyebrow-star" aria-hidden="true">✳</span> CÔTÉ ÉTABLISSEMENT</div><h2>Un espace qui respecte<br />l’organisation de <span>chaque université.</span></h2><p>Chaque établissement configure ses filières, ses matières et son processus de traitement. Les dossiers restent dans l’espace de l’université concernée.</p><a class="button button-light" href="auth.php?mode=login">Accéder à l’espace université <span aria-hidden="true">→</span></a></div>
           <div class="university-art" aria-hidden="true"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="orbit orbit-c"></div><div class="orbit-center"><span class="building-roof"></span><span class="building-columns"><i></i><i></i><i></i></span><span class="building-base"></span></div><div class="orbit-node node-a">U</div><div class="orbit-node node-b">✓</div><div class="orbit-node node-c">↗</div></div>
+        </div>
+      </section>
+
+      <section class="faq-section section-wrap" id="faq" aria-labelledby="faq-title">
+        <div class="section-heading faq-heading"><div><div class="eyebrow"><span class="eyebrow-star" aria-hidden="true">✳</span> BESOIN D’AIDE ?</div><h2 id="faq-title">Questions <span>fréquentes.</span></h2></div><p>Les réponses aux questions les plus courantes sur les accès et le traitement des réclamations.</p></div>
+        <div class="faq-list">
+          <details class="faq-item"><summary>Qui peut utiliser Reclamnot ?</summary><p>Les étudiants, les enseignants, le secrétariat et les administrateurs des universités inscrites peuvent utiliser la plateforme. Chaque compte accède aux fonctions prévues pour son rôle.</p></details>
+          <details class="faq-item"><summary>Comment un étudiant crée-t-il son compte ?</summary><p>Il choisit son université, sa filière et son niveau dans le formulaire d’inscription. L’université doit ensuite activer son compte avant qu’il puisse se connecter.</p></details>
+          <details class="faq-item"><summary>Comment déposer une réclamation de note ?</summary><p>Depuis son espace étudiant, l’étudiant choisit la matière et l’évaluation concernées, précise le motif et envoie sa demande. Une réclamation concernant le bulletin peut aussi être déposée.</p></details>
+          <details class="faq-item"><summary>Quels sont les frais de réclamation ?</summary><p>La version actuelle propose une simulation de paiement de 1&nbsp;500 FCFA par réclamation. Il ne s’agit pas encore d’un paiement réel.</p></details>
+          <details class="faq-item"><summary>Qui traite la demande après son envoi ?</summary><p>Le secrétariat suit la demande, l’attribue à un professeur pour examen, puis communique la réponse à l’étudiant. L’administrateur de l’université peut suivre l’historique du traitement.</p></details>
+          <details class="faq-item"><summary>Le retour interne du professeur est-il visible par l’étudiant ?</summary><p>Non. Le retour du professeur est destiné au secrétariat et à l’administration. L’étudiant voit l’avancement de sa demande et la réponse qui lui est communiquée.</p></details>
+          <details class="faq-item"><summary>Comment le personnel universitaire obtient-il son accès ?</summary><p>Le personnel s’inscrit avec un code d’invitation fourni par l’administrateur de son université. Son rôle et ses attributions déterminent ensuite les fonctions disponibles.</p></details>
         </div>
       </section>
 
