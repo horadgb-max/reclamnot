@@ -6,5 +6,4 @@
 livrables/
 database/
 *.log
-Dockerfile
-Caddyfile
+
